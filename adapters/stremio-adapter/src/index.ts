@@ -14,6 +14,13 @@ const PUBLIC_URL = (process.env.STREMIO_PUBLIC_URL ?? '').replace(/\/+$/, '');
 
 // Stremio puts catalog extras (an URL-encoded Cyrillic search) in one path segment.
 const fastify = Fastify({ logger: true, maxParamLength: 2000 });
+fastify.addHook('onRequest', async (request, reply) => {
+  reply
+    .header('Access-Control-Allow-Origin', '*')
+    .header('Access-Control-Allow-Methods', 'GET, HEAD, POST, OPTIONS')
+    .header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Range');
+  if (request.method === 'OPTIONS') return reply.code(204).send();
+});
 
 interface CanonicalItem {
   id: string;

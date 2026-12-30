@@ -143,6 +143,8 @@ docker compose -f docker-compose.dev.yml up core stremio-adapter lampa-adapter \
   rezka-provider kodik-provider miruro-provider lampa-ua-provider   # live reload
 ```
 
+For a single-process Node.js bridge to the live public instance (no Docker or private providers needed), run `Start-StreamHub.bat` and install `http://127.0.0.1:7010/manifest.json`. The bridge requires internet access and relays to `https://streamhub.treamz.me`; it does not run providers locally.
+
 `.env` in the repo root (not committed) is for `KODIK_TOKEN`, `UA_PROXY_URL`, `TMDB_API_KEY`.
 
 | URL | What |
@@ -164,6 +166,7 @@ curl -s -X POST localhost:8080/query -H 'Content-Type: application/json' \
 
 - **VPS:** `deploy/docker-compose.vps.yml` runs behind the Traefik that already serves that host (network `addon_torrentio-network`, resolver `letsencrypt`). `STREAMHUB_VPS=root@<ip> deploy/deploy.sh` ships the committed `HEAD` to `/opt/streamhub` and rebuilds. Secrets live in `/opt/streamhub/.env`, created by hand: `STREMIO_HOST`, `LAMPA_HOST`, `UA_PROXY_URL`, `TMDB_API_KEY`, `KODIK_TOKEN`, `KODIK_API_URL`.
 - **Domain:** `streamhub.treamz.me` is the Cloudflare Worker in `deploy/worker/`. It sends `/plugin.js`, `/online_mod.js` and `/streams` to the Lampa adapter and everything else to the Stremio adapter. The VPS addresses are Worker secrets `STREMIO_URL` and `LAMPA_URL`. Update it with `cd deploy/worker && npx wrangler deploy`.
+- **Vercel bridge:** `deploy/vercel-proxy/` is a standalone Vercel project. Import this repository from GitHub into Vercel with Root Directory set to `deploy/vercel-proxy`; the resulting `https://<project>.vercel.app/manifest.json` URL is the addon manifest. The proxy relays to the public `streamhub.treamz.me` instance; it does not deploy the providers or the full backend.
 - **Generic prod:** `docker-compose.prod.yml` brings its own Traefik with HTTPS subdomains (`CORE_HOST`, `STREMIO_HOST`, `LAMPA_HOST`, `ACME_EMAIL`), for a host where ports 80 and 443 are free.
 
 ## Roadmap
